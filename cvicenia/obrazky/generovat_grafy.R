@@ -157,3 +157,121 @@ interaction.plot(interakcie$latencia, interakcie$ui, interakcie$cas, fun = mean,
                  ylab = "priemerny cas dokoncenia (s)",
                  main = "zavisi dopad latencie od rozhrania?")
 dev.off()
+# tyzdne 6-7: samostatne reprodukovatelne priklady z readme
+farby <- viridisLite::viridis(6, begin = 0.12, end = 0.82)
+pocetnosti <- c(122, 61, 98, 115, 79, 125)
+prispevky <- (pocetnosti - 100)^2/100
+png("cvicenia/obrazky/06_pocetnosti.png", width = 1800, height = 800, res = 150)
+par(mfrow = c(1,2), mar = c(4,4,3,1))
+barplot(pocetnosti, names.arg = 1:6, col = farby[3], ylim = c(0,140),
+        main = "600 hodov: ocakavame 100 v kazdej triede",
+        xlab = "hodnota na kocke", ylab = "pozorovany pocet")
+abline(h = 100, col = farby[1], lwd = 2, lty = 2)
+barplot(prispevky, names.arg = 1:6, col = farby[5],
+        main = "ktore triedy prispievaju k nesuladu?",
+        xlab = "hodnota na kocke", ylab = "prispevok (O - E)^2 / E")
+dev.off()
+
+set.seed(2026)
+vzorka <- sort(runif(60))
+n <- length(vzorka)
+d_plus <- seq_len(n)/n - vzorka
+d_minus <- vzorka - (seq_len(n)-1)/n
+if (max(d_plus) >= max(d_minus)) {
+  bod <- which.max(d_plus)
+  hranica <- bod/n
+} else {
+  bod <- which.max(d_minus)
+  hranica <- (bod-1)/n
+}
+png("cvicenia/obrazky/06_cdf.png", width = 1400, height = 850, res = 150)
+par(mar = c(4,4,3,1))
+plot(ecdf(vzorka), col = farby[3], lwd = 2, verticals = TRUE,
+     main = "K-S: najvacsia zvisla vzdialenost od modelu",
+     xlab = "hodnota", ylab = "podiel merani <= x", xlim = c(0,1))
+curve(punif(x), add = TRUE, col = farby[1], lwd = 2, lty = 2)
+segments(vzorka[bod], vzorka[bod], vzorka[bod], hranica, col = "#C44E52", lwd = 4)
+legend("topleft", c("empiricka CDF", "model U(0,1)", "maximalna vzdialenost D"),
+       col = c(farby[3], farby[1], "#C44E52"), lty = c(1,2,1), lwd = c(2,2,4), bty = "n")
+dev.off()
+
+set.seed(2026)
+normalne <- rnorm(120)
+rovnomerne <- runif(120)
+exponencialne <- rexp(120)
+png("cvicenia/obrazky/06_normalita.png", width = 2100, height = 800, res = 150)
+par(mfrow = c(1,3), mar = c(4,4,3,1))
+qqnorm(normalne, pch = 19, col = farby[3], main = "normalny vyber",
+       xlab = "teoreticky normalny kvantil", ylab = "vyberovy kvantil")
+qqline(normalne, lwd = 2, col = farby[1])
+qqnorm(rovnomerne, pch = 19, col = farby[3], main = "rovnomerny: kratsie chvosty",
+       xlab = "teoreticky normalny kvantil", ylab = "vyberovy kvantil")
+qqline(rovnomerne, lwd = 2, col = farby[1])
+qqnorm(exponencialne, pch = 19, col = farby[3], main = "exponencialny: asymetria",
+       xlab = "teoreticky normalny kvantil", ylab = "vyberovy kvantil")
+qqline(exponencialne, lwd = 2, col = farby[1])
+dev.off()
+
+rychlost <- c(7.7,7.8,8.5,7.8,7.9,9,7.5,8.2,9.3,8.1)
+png("cvicenia/obrazky/07_poradie.png", width = 1800, height = 800, res = 150)
+par(mfrow = c(1,2), mar = c(4,4,3,1))
+plot(rychlost, type = "b", pch = 19, col = farby[3], ylim = range(rychlost),
+     main = "povodne poradie merani", xlab = "den", ylab = "rychlost (km/h)")
+abline(h = median(rychlost), lty = 2)
+plot(sort(rychlost), type = "b", pch = 19, col = farby[5], ylim = range(rychlost),
+     main = "rovnake hodnoty, umelo vytvoreny trend", xlab = "poradie po zoradeni", ylab = "rychlost (km/h)")
+abline(h = median(rychlost), lty = 2)
+dev.off()
+
+pred <- c(87,61,98,90,93,74,83,72,81,75,83)
+po <- c(50,45,79,90,88,65,52,79,84,61,52)
+rozdiely <- pred - po
+png("cvicenia/obrazky/07_rozdiely.png", width = 1400, height = 850, res = 150)
+par(mar = c(4,4,3,1))
+barplot(rozdiely, names.arg = seq_along(rozdiely),
+        col = ifelse(rozdiely >= 0, farby[3], farby[6]),
+        main = "parove rozdiely: znamienko aj velkost",
+        xlab = "par merani", ylab = "pred - po (s)")
+abline(h = 0, lwd = 2)
+dev.off()
+
+unava <- data.frame(hodnota = c(7,8,5,9,4,3,6,5,4,2,3,1),
+                    prostredie = factor(rep(1:3,c(4,5,3))))
+casy <- data.frame(cas = c(12.5,15,18.2,11.1,14.3,16.5,
+                           14.1,16.2,19.5,12.8,15,17.8,
+                           11.8,12.1,15.3,10.5,13,14.2),
+                   algoritmus = factor(rep(c("A","B","C"),each=6)),
+                   dataset = factor(rep(1:6,times=3)))
+matica_casov <- xtabs(cas ~ dataset + algoritmus, data = casy)
+png("cvicenia/obrazky/07_skupiny.png", width = 1800, height = 850, res = 150)
+par(mfrow = c(1,2), mar = c(4,4,3,1))
+boxplot(hodnota ~ prostredie, data = unava, col = farby[c(2,3,5)],
+        main = "Kruskal-Wallis: nezavisle skupiny", xlab = "prostredie", ylab = "unava (skore)")
+stripchart(hodnota ~ prostredie, data = unava, vertical = TRUE, add = TRUE,
+           method = "overplot", pch = 19, col = farby[1])
+matplot(t(matica_casov), type = "b", pch = 19, col = farby, lty = 1, xaxt = "n",
+        ylim = c(10,22), main = "Friedman: merania v blokoch",
+        xlab = "algoritmus", ylab = "cas spracovania (s)")
+axis(1, at = 1:3, labels = c("A","B","C"))
+legend("top", legend = paste("dataset",1:6), col = farby, lty = 1, pch = 19, cex = 0.7, ncol = 3, bty = "n")
+dev.off()
+
+firma1 <- c(420,560,600,490,550,570,340,480,510,460)
+firma2 <- c(400,420,580,470,470,500,520,530)
+set.seed(2026)
+spolu <- c(firma1, firma2)
+n1 <- length(firma1)
+b <- 10000
+pozorovany_rozdiel <- mean(firma1) - mean(firma2)
+permutovane <- replicate(b, {
+  index <- sample.int(length(spolu), n1)
+  mean(spolu[index]) - mean(spolu[-index])
+})
+png("cvicenia/obrazky/07_permutacie.png", width = 1400, height = 850, res = 150)
+par(mar = c(4,4,3,1))
+hist(permutovane, breaks = 35, col = farby[3], border = "white",
+     main = "10 000 permutacii: rozdiel priemerov za H0",
+     xlab = "priemer firmy 1 - priemer firmy 2", ylab = "pocet permutacii")
+abline(v = c(-1,1)*abs(pozorovany_rozdiel), col = "#C44E52", lwd = 2, lty = 2)
+legend("topright", "hranice +/- pozorovany rozdiel", col = "#C44E52", lty = 2, lwd = 2, bty = "n")
+dev.off()

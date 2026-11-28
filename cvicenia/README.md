@@ -1,5 +1,20 @@
 # SADR — cvičenia s vysvetlením grafov a testov v R
 
+<!--
+POKYNY PRE AGENTA: štýl praktických cvičení
+Pri dopĺňaní každého ďalšieho týždňa nadviaž na existujúce podrobné vysvetlenia:
+- Píš vysvetlenia po slovensky s diakritikou; vlastné názvy premenných a komentáre v R píš malými písmenami bez diakritiky. Presné názvy stĺpcov, súborov a balíkov zachovaj.
+- Použi kotvu tyzden-N, nadpis, miestne podklady, odkaz na teóriu a číslované tematické podkapitoly. Týždne zaraď pred doplnkové pracovné listy a obnovu obrázkov.
+- Pri každej novej metóde vysvetli Čo, Ako a Prečo: praktickú otázku, dôvod výberu postupu a jeho predpoklady; nasleduje spustiteľný R príklad, výsledok, interpretácia a obmedzenia.
+- Ukážky používajú cesty z koreňa repozitára. Uveď potrebné balíky, načítanie dát a nadväznosť blokov; pri novom týždni priprav potrebné objekty znova. Simuláciám nastav seed.
+- Pridávaj názorné lokálne grafy z rovnakých dát ako príklady. Zapoj ich do obrazky/generovat_grafy.R, zachovaj existujúci vizuálny štýl a pomenuj ich podľa týždňa a témy.
+- Ku každému grafu daj výstižný alternatívny text a vysvetlenie Ako čítať: osi, jednotky, farby alebo čiary, viditeľný vzor a to, čo graf sám nepreukazuje.
+- Číselné závery over výpočtom; odlíš ilustračné simulácie od výsledkov miestnych dát. Vysvetli predpoklady, párovanie, korekcie viacnásobného testovania a prípadný vplyv verzie R. Vzorce v texte zapisuj v LaTeXu.
+- Aktualizuj navigáciu, výber testu a zoznam balíkov podľa potreby. Videá prepájaj s príslušnou časťou prednášok.
+- Pred dokončením skontroluj lokálne odkazy a grafy, spusti nové príklady v dostupnom prostredí a prezri vygenerované obrázky. Ak niečo nebolo možné spustiť, uveď skutočný rozsah overenia.
+Táto poznámka je HTML komentár: v bežnom náhľade README sa nezobrazuje.
+-->
+
 [← Navigácia predmetu](../README.md) · [Teória a videá →](../prednasky/README.md)
 
 Pri každom postupe nájdeš praktickú otázku, dôvod jeho výberu, použitie, interpretáciu a obmedzenia. Príklady vychádzajú z miestnych skriptov a PDF; obrázky sú vytvorené v R z uvedených dát. Číselné závery platia pre dáta uložené v tomto repozitári.
@@ -12,6 +27,9 @@ Pri každom postupe nájdeš praktickú otázku, dôvod jeho výberu, použitie,
 4. [Testy jedného výberu a párov](#tyzden-4) — Q-Q graf, Shapiro–Wilk, z-test, t-test, chí-kvadrát test rozptylu a merania pred/po.
 5. [Nezávislé výbery a ANOVA](#tyzden-5) — F-test, združený/Welchov t-test, Bartlett/Levene, ANOVA, Tukey/Scheffé/Games–Howell, miery efektu, rezíduá a interakcie.
 
+6. [Testy dobrej zhody](#tyzden-6) — početnosti, zvolené rozdelenie a testy normality.
+7. [Neparametrické metódy](#tyzden-7) — série, body obratu, znamienkový a Wilcoxonove testy, Kruskal–Wallis, Friedman a permutácie.
+
 Ďalšia navigácia: [Ako spúšťať kód](#spustenie) · [Výber testu podľa otázky](#vyber-testu) · [Doplnkové pracovné listy](#doplnky) · [Obnovenie obrázkov](#obrazky).
 
 Materiály druhého týždňa sú uložené v `01/SADR2.*`; samostatný priečinok `02` tu nie je. Poradie týždňov sa riadi témami a číslami materiálov, nie dátumom exportu PDF.
@@ -21,7 +39,7 @@ Materiály druhého týždňa sú uložené v `01/SADR2.*`; samostatný priečin
 
 **Pracovným adresárom je koreň repozitára `SADR`**, nie priečinok `cvicenia`. Takto budú fungovať všetky cesty. Ak otvoríš pôvodný `.Rproj` priamo v týždennom priečinku, pracovný adresár bude iný; uprav ho pred spustením týchto ukážok. Over ho pomocou `getwd()`.
 
-Základné výpočty používa R bez ďalších balíkov. Ostatné ukážky potrebujú `readxl`, `tibble`, `ggplot2`, `viridisLite`, `vioplot`, `moments`, `DescTools`, `EnvStats`, `Rmisc`, `mosaic` a `car`. Balík stačí nainštalovať raz; `library()` ho načítava pre aktuálne spustenie. Inštaláciu spusti iba pre chýbajúce balíky, napríklad `install.packages("readxl")`.
+Základné výpočty používa R bez ďalších balíkov. Ukážky týždňov 6–7 navyše používajú `nortest`, `tseries`, `randtests` a `dunn.test`. Ostatné ukážky potrebujú `readxl`, `tibble`, `ggplot2`, `viridisLite`, `vioplot`, `moments`, `DescTools`, `EnvStats`, `Rmisc`, `mosaic` a `car`. Balík stačí nainštalovať raz; `library()` ho načítava pre aktuálne spustenie. Inštaláciu spusti iba pre chýbajúce balíky, napríklad `install.packages("readxl")`.
 
 V RStudio spúšťaj výrazy alebo označené bloky postupne. Pri uložení ukážok do skriptu použi **Source with Echo**, resp. `source("subor.R", echo = TRUE)`. Samotná premenná v konzole vypíše výsledok. Súvisiace bloky v rámci týždňa nadväzujú na jeho úvodný blok; pri novom týždni sa potrebné dáta načítavajú znova.
 
@@ -32,6 +50,9 @@ Vlastné názvy a komentáre kódu sú malé a bez diakritiky; názvy súborov, 
 
 | Čo potrebujem zistiť | Čo musím vedieť o meraniach | Postup |
 |---|---|---|
+| Zodpovedajú počty zvoleným pravdepodobnostiam? | Nezávislé merania a dostatočné očakávané počty. | Pearsonov test dobrej zhody. |
+| Líšia sa distribučné funkcie? | Nezávislé spojité merania; pri jednom výbere vopred určené parametre. | K–S test, pri odhade normálnych parametrov Lilliefors. |
+| Porovnávam viac skupín bez normálneho modelu? | Nezávislé skupiny alebo opakované merania v blokoch. | Kruskal–Wallis alebo Friedman; potom vhodné upravené porovnania. |
 | Ako dáta vyzerajú? | Typ premennej, jednotky, chýbajúce údaje. | EDA a grafy; zatiaľ netestujem. |
 | Je normálny model primeraný? | Správna skupina, rozdiely alebo rezíduá podľa následného modelu. | Q-Q graf + Shapiro–Wilk. |
 | Aká je neistota priemerného času? | Nezávislý výber, známe/neznáme populačné σ. | z-interval/t-interval. |
@@ -859,6 +880,241 @@ Neparalelné čiary naznačujú interakciu; nemusia sa pretínať. Samotný graf
 
 [↑ Navigácia](#navigácia-podľa-týždňov)
 
+<a id="tyzden-6"></a>
+## 6. týždeň: Testy dobrej zhody
+
+**Podklady:** [SADR6.R](06/SADR6.R), [SADR6.pdf](06/SADR6.pdf) · [Teória, vzorce a videá](../prednasky/README.md#tyzden-6)
+
+### 6.1 Férová kocka: pozorované a očakávané počty
+
+- **Čo:** Overujeme rovnaké pravdepodobnosti šiestich výsledkov.
+- **Ako:** Pearsonovým testom porovnáme pozorované počty s očakávaným počtom 100 v každej triede.
+- **Prečo:** Veľký rozdiel v početnostiach môže spochybniť model férovej kocky, aj keď sú všetky výsledky zastúpené.
+
+```r
+pocetnosti <- c(122, 61, 98, 115, 79, 125)
+test_kocky <- chisq.test(pocetnosti, p = rep(1/6, 6))
+test_kocky
+test_kocky$expected
+(pocetnosti - test_kocky$expected)^2/test_kocky$expected
+```
+
+![Početnosti a príspevky do Pearsonovej štatistiky](obrazky/06_pocetnosti.png)
+
+**Ako čítať:** Vľavo čiara ukazuje očakávaných 100 výskytov, vpravo je nesúlad vyjadrený príspevkami do štatistiky. Hodnota 2 prispieva najviac. Súčet je 33 a p-hodnota približne $3{,}76\cdot10^{-6}$, preto rovnomernosť zamietame. To samo neurčí fyzickú príčinu odchýlky ani neotestuje časovú nezávislosť hodov.
+
+### 6.2 Poissonov model a spájanie chvostových tried
+
+- **Čo:** Overujeme, či počet porúch za deň zodpovedá modelu s vopred určeným priemerom tri.
+- **Ako:** Vypočítame pravdepodobnosti tried a riedke chvostové triedy spojíme.
+- **Prečo:** Poissonovo rozdelenie pripúšťa aj viac než najväčší pozorovaný počet; vynechanie chvosta by zmenilo model.
+
+```r
+poruchy <- c(4, 10, 26, 27, 13, 10, 4, 4, 2) # hodnoty 0 az 8
+pozorovane <- c(sum(poruchy[1:2]), poruchy[3:6], sum(poruchy[7:9]))
+pravdepodobnosti <- c(ppois(1, 3), dpois(2:5, 3),
+                     ppois(5, 3, lower.tail = FALSE))
+names(pozorovane) <- c("0-1", "2", "3", "4", "5", "6 a viac")
+sum(pravdepodobnosti)
+sum(pozorovane)*pravdepodobnosti
+chisq.test(pozorovane, p = pravdepodobnosti)
+```
+
+**Interpretácia:** Očakávané počty sú po spojení všetky aspoň päť. Šesť tried a žiadny odhadnutý parameter znamenajú päť stupňov voľnosti. Ak by sme parameter odhadli z rovnakých dát, tento predvolený počet stupňov voľnosti by bolo potrebné upraviť podľa zvoleného postupu. Test predpokladá nezávislé denné merania.
+
+### 6.3 K–S test a empirická distribučná funkcia
+
+- **Čo:** Porovnávame nepretržité merania s úplne určeným rozdelením.
+- **Ako:** Zobrazíme empirickú CDF a zistíme najväčšiu zvislú vzdialenosť od modelu.
+- **Prečo:** Výsledok nezávisí od voľby histogramových intervalov.
+
+```r
+set.seed(2026)
+vzorka <- runif(60)
+plot(ecdf(vzorka), main = "empiricka CDF a model U(0,1)",
+     xlab = "hodnota", ylab = "kumulativny podiel")
+curve(punif(x), add = TRUE, col = "steelblue", lwd = 2)
+ks.test(vzorka, "punif", min = 0, max = 1)
+```
+
+![Empirická CDF oproti rovnomernému modelu](obrazky/06_cdf.png)
+
+**Ako čítať:** Modelové parametre 0 a 1 poznáme z návrhu simulácie. Úsečka v obrázku označuje maximálnu vzdialenosť, ktorú test používa. Ani pri generovaní zo správneho modelu nie je empirická krivka totožná s teoretickou a niektoré výbery môžu viesť k zamietnutiu.
+
+### 6.4 Normalita: porovnanie testov a grafov
+
+- **Čo:** Hľadáme odchýlky od normálneho tvaru.
+- **Ako:** Pre tie isté dáta použijeme Q-Q graf a testy s odlišnou citlivosťou.
+- **Prečo:** Rovnomerné aj normálne dáta môžu byť symetrické; asymetria nie je jediný druh nenormality.
+
+```r
+set.seed(2026)
+normalne <- rnorm(120)
+rovnomerne <- runif(120)
+exponencialne <- rexp(120)
+qqnorm(exponencialne)
+qqline(exponencialne)
+shapiro.test(exponencialne)
+nortest::lillie.test(exponencialne)
+nortest::ad.test(exponencialne)
+nortest::cvm.test(exponencialne)
+tseries::jarque.bera.test(exponencialne)
+```
+
+![Tri tvary rozdelenia v normálnom Q-Q grafe](obrazky/06_normalita.png)
+
+**Ako čítať:** Vľavo body približne sledujú priamku, v strede sa prejavujú kratšie chvosty a vpravo asymetria. Každý panel používa vlastnú zvislú škálu. Výsledok testu dopĺňa opis tvaru odchýlky; malá p-hodnota nemeria jej praktickú závažnosť. Na porovnanie sily testov treba opakované simulácie, ako vysvetľuje [prednáška 6](../prednasky/README.md#tyzden-6).
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
+<a id="tyzden-7"></a>
+## 7. týždeň: Neparametrické metódy
+
+**Podklad:** [SADR7.pdf](07/SADR7.pdf) · [Súvisiace zadanie 6](../zadania/06/Zadanie6.pdf)
+
+Príklady vychádzajú z PDF; samostatný R skript v priečinku `07` zatiaľ nie je. Neparametrické metódy majú tiež predpoklady. Pred výberom testu rozlišujeme nezávislé skupiny, páry a opakované merania na rovnakých objektoch.
+
+### 7.1 Náhodnosť poradia: série a body obratu
+
+- **Čo:** Hľadáme trend alebo neobvykle pravidelné striedanie v poradí meraní.
+- **Ako:** Test sérií sleduje bloky hodnôt nad/pod centrom; test bodov obratu lokálne maximá a minimá.
+- **Prečo:** Dva súbory môžu mať rovnaký histogram, ale odlišné časové usporiadanie.
+
+```r
+rychlost <- c(7.7, 7.8, 8.5, 7.8, 7.9, 9, 7.5, 8.2, 9.3, 8.1)
+plot(rychlost, type = "b", xlab = "den", ylab = "rychlost (km/h)")
+abline(h = median(rychlost), lty = 2)
+randtests::runs.test(rychlost)
+randtests::turning.point.test(rychlost)
+```
+
+![Poradie meraní a rovnaké hodnoty zoradené vzostupne](obrazky/07_poradie.png)
+
+**Ako čítať:** V oboch paneloch sú rovnaké hodnoty, vpravo iba umelo zoradené na ilustráciu trendu. Histogram by ich nerozlíšil. PDF uvádza p-hodnotu 1 pri teste sérií a približne 0,782 pri bodoch obratu: pri desiatich meraniach nenachádzame dôkaz proti testovanej náhodnosti. Úplnú nezávislosť ani náhodnosť to nedokazuje; na test používame pôvodné poradie.
+
+### 7.2 Znamienkový test: medián hodnotenia AI
+
+- **Čo:** Testujeme, či je populačný medián rovný referencii 7,5.
+- **Ako:** Spočítame hodnoty nad a pod referenciou; rovné hodnoty vynecháme a počet kladných znamienok testujeme binomickým testom.
+- **Prečo:** Nepotrebujeme normálny ani symetrický tvar, ale vzdialenosť od referencie sa pri tomto teste nevyužíva.
+
+```r
+ai <- c(7.5, 6.8, 7.2, 8.1, 7, 6.5, 7.9, 8.5, 6.9,
+        7.5, 7.3, 6.6, 7.8, 6.2, 7.4)
+rozdiely_ai <- ai - 7.5
+nenulove <- rozdiely_ai[rozdiely_ai != 0]
+binom.test(sum(nenulove > 0), length(nenulove), p = 0.5)
+```
+
+**Interpretácia:** Štyri kladné a deväť záporných znamienok dávajú obojstrannú p-hodnotu približne 0,267. Na hladine 0,05 rozdiel mediánu nepreukážeme; rovnocennosť kvality tým nedokážeme. Výklad cez binomické pravdepodobnosti predpokladá nezávislosť a pri spojitom modeli jednoznačný medián; veľa zhôd pri diskrétnom hodnotení si vyžaduje opatrnosť.
+
+### 7.3 Wilcoxonov test jedného výberu a párov
+
+- **Čo:** Testujeme centrum symetrického rozdelenia, pri pároch centrum rozdielov.
+- **Ako:** Nenulovým absolútnym rozdielom priradíme poradia a sčítame ich so zohľadnením znamienok.
+- **Prečo:** Využijeme aj relatívnu veľkosť rozdielov, ktorú znamienkový test ignoruje; výmenou predpokladáme symetriu.
+
+```r
+wilcox.test(ai, mu = 7.5, exact = FALSE)
+pred <- c(87, 61, 98, 90, 93, 74, 83, 72, 81, 75, 83)
+po <- c(50, 45, 79, 90, 88, 65, 52, 79, 84, 61, 52)
+rozdiely <- pred - po
+wilcox.test(pred, po, paired = TRUE, exact = FALSE)
+```
+
+![Znamienka a veľkosti rozdielov v pároch](obrazky/07_rozdiely.png)
+
+**Ako čítať:** Nula znamená nezmenené meranie, kladné hodnoty pokles času po tréningu. Väčšina rozdielov je kladná, niektoré záporné; samotný obrázok neurčuje významnosť. Predpoklad symetrie patrí **rozdielom**, nie obom pôvodným meraniam osobitne. `exact = FALSE` tu volí aproximáciu pri zhodách a nulách; výsledok sa môže líšiť od presného výpočtu vo verzii R použitej v PDF. Podrobnosti uvádza [dokumentácia Wilcoxonových testov](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html).
+
+### 7.4 Dva nezávislé výbery: Mannov–Whitneyho test
+
+- **Čo:** Porovnávame poradia meraní z dvoch nezávislých skupín.
+- **Ako:** Spojíme hodnoty, priradíme poradia a porovnáme ich rozdelenie medzi skupinami.
+- **Prečo:** Postup je vhodný aj bez normálneho modelu; ako rozdiel mediánov ho vysvetľujeme pri porovnateľných tvaroch v modeli posunu.
+
+```r
+firma1 <- c(420, 560, 600, 490, 550, 570, 340, 480, 510, 460)
+firma2 <- c(400, 420, 580, 470, 470, 500, 520, 530)
+boxplot(firma1, firma2, names = c("firma 1", "firma 2"), ylab = "hodnotenie")
+wilcox.test(firma1, firma2, exact = FALSE)
+```
+
+**Interpretácia:** Pri týchto dátach test na hladine 0,05 rozdiel nepreukazuje. Pri rôznych tvaroch nejde všeobecne iba o mediány ani o univerzálny test všetkých rozdielov rozdelení. Nezamietnutie Leveneovho testu samo nepotvrdzuje rovnaké tvary. Párový argument tu nepoužívame, pretože merania nepatria tým istým objektom.
+
+### 7.5 Kruskalov–Wallisov test a Dunnove porovnania
+
+- **Čo:** Porovnávame viac nezávislých skupín pomocou poradí.
+- **Ako:** Najprv spoločný test, potom pri otázke o dvojiciach Dunnove porovnania s korekciou násobného testovania.
+- **Prečo:** Séria neupravených párových testov by zvyšovala riziko falošného nálezu.
+
+```r
+unava <- data.frame(
+  hodnota = c(7, 8, 5, 9, 4, 3, 6, 5, 4, 2, 3, 1),
+  prostredie = factor(rep(1:3, c(4, 5, 3)))
+)
+kruskal.test(hodnota ~ prostredie, data = unava)
+dunn.test::dunn.test(unava$hodnota, unava$prostredie,
+                     method = "holm", altp = TRUE)
+```
+
+![Únava v nezávislých skupinách a časy v blokoch](obrazky/07_skupiny.png)
+
+**Ako čítať ľavý panel:** Každý bod je jedno meranie únavy, boxplot ukazuje polohu a rozptýlenie v skupine. Spoločná p-hodnota je približne 0,0143. Mediánový výklad potrebuje porovnateľné tvary rozdelení; test sám nepreukáže príčinný účinok prostredia. V PDF sú Dunnove p-hodnoty bez korekcie, tu používame Holmovo upravenie pre celú rodinu troch porovnaní.
+
+### 7.6 Friedmanov test: rovnaké datasety, tri algoritmy
+
+- **Čo:** Porovnávame viac metód na tých istých objektoch, teda v blokoch.
+- **Ako:** Zoradíme hodnoty v každom bloku a skúmame systematické rozdiely medzi metódami.
+- **Prečo:** Rôzna náročnosť datasetov sa nesmie zameniť za rozdiel medzi algoritmami.
+
+```r
+casy <- data.frame(
+  cas = c(12.5, 15, 18.2, 11.1, 14.3, 16.5,
+          14.1, 16.2, 19.5, 12.8, 15, 17.8,
+          11.8, 12.1, 15.3, 10.5, 13, 14.2),
+  algoritmus = factor(rep(c("A", "B", "C"), each = 6)),
+  dataset = factor(rep(1:6, times = 3))
+)
+friedman.test(cas ~ algoritmus | dataset, data = casy)
+# riadky matice su zhodne bloky pre kazdu metodu
+matica_casov <- xtabs(cas ~ dataset + algoritmus, data = casy)
+pary <- combn(colnames(matica_casov), 2)
+p_parov <- apply(pary, 2, function(par) {
+  wilcox.test(matica_casov[, par[1]], matica_casov[, par[2]],
+              paired = TRUE, exact = FALSE)$p.value
+})
+names(p_parov) <- apply(pary, 2, paste, collapse = " - ")
+p.adjust(p_parov, method = "holm")
+```
+
+**Ako čítať pravý panel vyššie:** Jedna čiara spája časy toho istého datasetu. Algoritmus C je v každom bloku najrýchlejší a B najpomalší. Friedmanov test má p-hodnotu približne 0,00248; spoločné zamietnutie však nezaručuje významnosť každej dvojice po korekcii. Bloky musia byť navzájom nezávislé a páry správne zarovnané. Metódu následných porovnaní volíme vopred, nie podľa toho, ktorá dodatočne prinesie významný výsledok.
+
+### 7.7 Permutačný test rozdielu priemerov
+
+- **Čo:** Posudzujeme pozorovaný rozdiel priemerov oproti rozdielom po náhodnom preoznačení skupín.
+- **Ako:** Zachováme hodnoty aj veľkosti skupín, opakovane premiešame štítky a spočítame rovnako alebo viac extrémne výsledky.
+- **Prečo:** Referenčné rozdelenie vytvoríme zo spôsobu priraďovania skupín; platnosť vyžaduje zameniteľnosť za nulovej hypotézy alebo príslušný randomizačný návrh.
+
+```r
+set.seed(2026)
+spolu <- c(firma1, firma2)
+n1 <- length(firma1)
+b <- 10000
+pozorovany_rozdiel <- mean(firma1) - mean(firma2)
+permutovane <- replicate(b, {
+  index <- sample.int(length(spolu), n1)
+  mean(spolu[index]) - mean(spolu[-index])
+})
+p_permutacie <- (1 + sum(abs(permutovane) >= abs(pozorovany_rozdiel)))/(b + 1)
+p_permutacie
+```
+
+![Permutačné rozdelenie rozdielu priemerov](obrazky/07_permutacie.png)
+
+**Ako čítať:** Histogram predstavuje rozdiely po premiešaní štítkov; dve čiary označujú hranice rovnako alebo viac extrémnych absolútnych rozdielov. Pozorovaný rozdiel je 11,75 a leží blízko stredu rozdelenia. P-hodnota je podiel v oboch chvostoch za čiarami, s malou korekciou Monte Carlo výpočtu. Nie je to pravdepodobnosť platnosti nulovej hypotézy. Samotná rovnosť priemerov pri ľubovoľne rozdielnych rozptyloch nezaručuje platnosť tohto jednoduchého premiešania; znamienkové preklápanie pri pároch zase potrebuje vlastné zdôvodnenie symetriou alebo návrhom experimentu.
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
 <a id="doplnky"></a>
 ## Doplnkové pracovné listy
 
@@ -916,6 +1172,6 @@ Obrázky sú uložené lokálne, takže sa zobrazia aj bez načítavania vzdiale
 Rscript cvicenia/obrazky/generovat_grafy.R
 ```
 
-Skript používa `ggplot2`, `viridisLite`, `readxl` a `vioplot`. Obnoví PNG a prepíše iba svoje obrázky v `cvicenia/obrazky`. Simulácie majú pevný seed; drobné rozdiely fontov môžu závisieť od systému. Obrázky s príjmami používajú 45 úplných relevantných pozorovaní.
+Skript používa `ggplot2`, `viridisLite`, `readxl` a `vioplot`. Generuje aj grafy týždňov 6–7: početnosti a príspevky do testu, CDF, normálne Q-Q grafy, poradie meraní, párové rozdiely, skupiny a permutačné rozdelenie. Obnoví PNG a prepíše iba svoje obrázky v `cvicenia/obrazky`. Simulácie majú pevný seed; drobné rozdiely fontov môžu závisieť od systému. Obrázky s príjmami používajú 45 úplných relevantných pozorovaní.
 
 Číselné príklady a základné výpočty Gamesovho–Howellovho testu sú spustiteľné uvedenými blokmi bez vlastných funkcií. Odkazy na `effectsize`, `rstatix`, `mice`, `Amelia` a export cez `writexl` vysvetľujú alternatívy z materiálov; nie sú potrebné na spustenie hlavných príkladov a obrázkov. Teoretické vzorce, ďalšie videá a predpoklady sú pri [príslušných týždňoch prednášok](../prednasky/README.md).

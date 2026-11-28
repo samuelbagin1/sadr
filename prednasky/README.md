@@ -1,8 +1,22 @@
 # SADR — vysvetlené prednášky
 
+<!--
+POKYNY PRE AGENTA: štýl vysvetlených prednášok
+Pri dopĺňaní každého ďalšieho týždňa zachovaj rovnakú hĺbku a štruktúru ako pri existujúcich témach:
+- Píš po slovensky s diakritikou, zrozumiteľne pre študenta; odborný pojem najprv vysvetli bežnými slovami.
+- Použi stabilnú kotvu tyzden-N, nadpis týždňa, odkaz na miestne PDF a súvisiace cvičenie, potom číslované tematické podkapitoly.
+- Každú novú tematickú podkapitolu začni bodmi Čo, Ako a Prečo. Pokračuj princípom, predpokladmi, značením a vzorcami v LaTeXu, konkrétnym príkladom a slovnou interpretáciou.
+- Pri testoch uveď hypotézy, význam štatistiky a p-hodnoty, rozhodovacie pravidlo a obmedzenia. Nezamietnutie hypotézy neoznačuj za jej dôkaz; rozlišuj štatistický a praktický význam.
+- Pridávaj grafy tam, kde objasňujú princíp. Pod každým vysvetli osi, referenčné čiary, viditeľný vzor a hranice záverov; rozlišuj miestne dáta a ilustračnú simuláciu.
+- Na konci týždňa zachovaj tabuľku Videá k témam N. týždňa: konkrétna téma, overený odkaz na video alebo stránku autora s videom, prípadne jazyk či obmedzenie prístupu. Odkazy a dátum overenia nevymýšľaj.
+- Obsah odvodzuj z miestnych PDF; vecné spresnenia podlož dôveryhodným primárnym zdrojom. Nový týždeň nerozpracuj iba ako stručný zoznam metód.
+- Aktualizuj navigáciu aj hlavné README, zachovaj existujúce kotvy a skontroluj odkazy na súbory, grafy a cvičenia.
+Táto poznámka je HTML komentár: v bežnom náhľade README sa nezobrazuje.
+-->
+
 [← Navigácia predmetu](../README.md) · [Praktické použitie v R →](../cvicenia/README.md)
 
-Zhrnutie vychádza z piatich PDF v tomto priečinku. Týždne označujú poradie materiálov `sadr_1.pdf` až `sadr_5.pdf`, nie dodatočne odvodené kalendárne dátumy. Vzorce sú zapísané v LaTeXu pre náhľad Markdownu s podporou matematiky, napríklad na GitHube.
+Zhrnutie vychádza zo šiestich PDF v tomto priečinku. Týždne označujú poradie materiálov `sadr_1.pdf` až `sadr_6.pdf`, nie dodatočne odvodené kalendárne dátumy. Vzorce sú zapísané v LaTeXu pre náhľad Markdownu s podporou matematiky, napríklad na GitHube.
 
 Každá téma sa začína vysvetlením **čo** rieši, **ako** pri nej postupujeme a **prečo** daný postup dáva zmysel. Nasledujú podrobnosti, vzorce a príklady; pri výbere metódy vždy sleduj aj jej predpoklady.
 
@@ -13,6 +27,8 @@ Každá téma sa začína vysvetlením **čo** rieši, **ako** pri nej postupuje
 3. [Odhady a intervaly spoľahlivosti](#tyzden-3) — vlastnosti odhadov, momentová metóda, MLE, najmenšie štvorce, intervaly pre priemer a rozptyl, bootstrap.
 4. [Testovanie hypotéz](#tyzden-4) — hypotézy, chyby, sila, p-hodnota, z-test, t-test, test rozptylu, párové a nezávislé výbery, F-test a Welchov test.
 5. [ANOVA a porovnávanie skupín](#tyzden-5) — rozklad variability, predpoklady, post-hoc testy, miery efektu, dva faktory, interakcie, Bartlettov a Leveneov test.
+
+6. [Testy dobrej zhody](#tyzden-6) — porovnanie dát s rozdelením, Pearsonov a Kolmogorovov–Smirnovov test a testy normality.
 
 ## Značenie
 
@@ -702,8 +718,101 @@ V ortogonálnom vyváženom dizajne je $S_T=S_A+S_B+S_{AB}+S_E$; bez interakcie 
 
 [↑ Navigácia](#navigácia-podľa-týždňov)
 
+<a id="tyzden-6"></a>
+## 6. týždeň: Testy dobrej zhody
+
+**Podklad:** [sadr_6.pdf](sadr_6.pdf) · **Prax:** [cvičenie 6 s grafmi](../cvicenia/README.md#tyzden-6) · [zadanie 5](../zadania/README.md)
+
+### 6.1 Čo znamená zhoda s rozdelením
+
+- **Čo:** Overujeme, či dáta zodpovedajú konkrétnemu pravdepodobnostnému modelu.
+- **Ako:** Najprv určíme model a jeho parametre, prezrieme grafy a potom porovnáme odchýlku dát s tým, čo by bolo bežné za platnosti modelu.
+- **Prečo:** Pred použitím modelu životnosti alebo normálnych chýb potrebujeme vedieť, či jeho tvar primerane opisuje dáta.
+
+$$H_0:F(x)=F_0(x)\text{ pre všetky }x,\qquad H_1:\exists x:F(x)\ne F_0(x).$$
+
+Pri $p\leq\alpha$ model zamietame. Pri väčšej p-hodnote nemáme dostatok dôkazov proti nemu; jeho správnosť tým nepotvrdíme. Malý výber môže prehliadnuť podstatnú odchýlku, veľký zachytiť aj nepatrnú. Normalitu posudzujeme na veličine relevantnej pre následný model, napríklad na rozdieloch párov alebo rezíduách, spolu s návrhom zberu dát.
+
+### 6.2 Pearsonov chí-kvadrát test
+
+- **Čo:** Porovnávame pozorované početnosti kategórií alebo intervalov s očakávanými početnosťami.
+- **Ako:** Pre každú triedu určíme pravdepodobnosť podľa modelu a rozdiel početností vážime očakávaným počtom.
+- **Prečo:** Pri kocke nás zaujíma celková odchýlka všetkých šiestich výsledkov, nie šesť samostatných testov.
+
+Pre $k$ tried a $n$ nezávislých pozorovaní:
+
+$$E_j=np_j,\qquad X^2=\sum_{j=1}^k\frac{(O_j-E_j)^2}{E_j}.$$
+
+Pri úplne určených pravdepodobnostiach porovnávame s $\chi^2_{k-1}$. Pri odhade $m$ parametrov sa za štandardných podmienok používa $k-1-m$ stupňov voľnosti; odhad aj triedenie musia zodpovedať tomuto postupu. Triedy pokrývajú celý priestor vrátane chvostov. Na bežnú aproximáciu vyžadujeme dostatočné očakávané počty, v cvičení aspoň päť v každej triede; riedke susedné triedy spájame podľa modelu.
+
+**Príklad:** Pri 600 hodoch férovou kockou očakávame 100 výskytov každej hodnoty. Pozorované počty 122, 61, 98, 115, 79 a 125 dávajú štatistiku 33 pri piatich stupňoch voľnosti, teda rovnomernosť na hladine 0,05 zamietame.
+
+![Pozorované a očakávané početnosti kocky](../cvicenia/obrazky/06_pocetnosti.png)
+
+**Ako čítať:** Vľavo sú počty a čiara očakávania; vpravo príspevky jednotlivých tried do testovej štatistiky. Najväčší príspevok má hodnota 2. Významnosť určuje súčet príspevkov, nie samotná výška jedného stĺpca.
+
+### 6.3 Kolmogorovov–Smirnovov a Lillieforsov test
+
+- **Čo:** Porovnávame distribučné funkcie bez rozdelenia dát do tried.
+- **Ako:** Nájdeme najväčšiu zvislú vzdialenosť empirickej a teoretickej distribučnej funkcie, prípadne dvoch empirických funkcií.
+- **Prečo:** Zaujíma nás rozdiel celého rozdelenia vrátane polohy a tvaru, nie iba priemerov.
+
+$$D_n=\sup_x|F_n(x)-F_0(x)|,\qquad D_{n,m}=\sup_x|F_n(x)-G_m(x)|.$$
+
+Bežný jednovýberový K–S test predpokladá spojitý model a **vopred známe parametre**. Dosadiť výberový priemer a odchýlku do `ks.test(x, "pnorm", mean(x), sd(x))` nedáva štandardne kalibrovanú p-hodnotu. Pre normalitu s odhadnutými parametrami slúži napríklad Lillieforsov test. Zaokrúhľovanie a zhodné hodnoty si vyžadujú pozornosť. Podrobnosti uvádza [dokumentácia R ku K–S testu](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html).
+
+![Empirická a teoretická distribučná funkcia](../cvicenia/obrazky/06_cdf.png)
+
+**Ako čítať:** Schody zobrazujú podiel meraní najviac rovných hodnote na osi x; hladká čiara je model $U(0,1)$. Zvislá úsečka označuje maximálnu odchýlku K–S testu. Ide o ilustračný, reprodukovateľný výber, nie dôkaz zhody každého generovaného výberu s modelom.
+
+### 6.4 Testy normality a citlivosť na rôzne odchýlky
+
+- **Čo:** Rozlišujeme rôzne spôsoby, ako môže rozdelenie porušiť normalitu.
+- **Ako:** Zvolíme test, prezrieme Q-Q graf a výsledok interpretujeme v kontexte veľkosti výberu a účelu modelu.
+- **Prečo:** Symetrické rozdelenie nemusí byť normálne; rovnomerné rozdelenie má iné chvosty a Cauchyho rozdelenie mimoriadne ťažké chvosty.
+
+| Test | Princíp a interpretácia |
+|---|---|
+| Shapiro–Wilk | Porovnáva usporiadané hodnoty s normálnym modelom; malé $W$ svedčí proti normalite. Rozhodujeme podľa p-hodnoty, nie iba blízkosti $W$ k jednej. |
+| Lilliefors | Upravuje K–S test normality pre priemer a odchýlku odhadnuté z toho istého výberu. |
+| Cramér–von Mises | Zohľadňuje súhrnnú štvorcovú odchýlku distribučných funkcií. |
+| Anderson–Darling | Väčšou váhou zdôrazňuje chvosty; konkrétna kalibrácia závisí od modelu a odhadovaných parametrov. |
+| Jarque–Bera | Vychádza z odchýlok šikmosti a špicatosti od normálneho modelu; používa asymptotickú referenciu. |
+
+Pre šikmosť $S$ a špicatosť $K$ s normálnou referenciou 3:
+
+$$JB=\frac n6\left(S^2+\frac{(K-3)^2}{4}\right)\ \overset{H_0}{\approx}\ \chi^2_2.$$
+
+Cramérova–von Misesova štatistika má tvar $n\int(F_n-F_0)^2\,dF_0$; Andersonova–Darlingova verzia pridáva váhu $1/[F_0(1-F_0)]$. Parametre odhadnuté zo vzorky menia referenčné rozdelenie.
+
+![Q-Q grafy normálneho, rovnomerného a exponenciálneho výberu](../cvicenia/obrazky/06_normalita.png)
+
+**Ako čítať:** Normálny výber sleduje referenčnú priamku približne, nie dokonale. Rovnomerný má obmedzené chvosty a exponenciálny výraznú pravostrannú asymetriu. Rovnaká symetria nestačí na zhodu rozdelení. Neexistuje univerzálna hranica veľkosti výberu, od ktorej je vždy najlepší jeden konkrétny test.
+
+### 6.5 Ako porovnávať testy simuláciou
+
+- **Čo:** Skúmame, ako často test rozpozná danú odchýlku od modelu.
+- **Ako:** Pre každú veľkosť vzorky opakujeme generovanie, testujeme pri vopred zvolenej hladine a spočítame podiel zamietnutí.
+- **Prečo:** Jedna náhodná trajektória p-hodnôt neurčuje spoľahlivú minimálnu veľkosť vzorky ani silu testu.
+
+Pre $B$ simulácií odhadujeme podiel zamietnutí ako $\hat\pi=B^{-1}\sum_{b=1}^B I(p_b\leq\alpha)$. Pri normálnych dátach ide o kontrolu chyby I. druhu; pri konkrétnej nenormálnej alternatíve o odhad sily. Pri Cauchyho rozdelení populačný priemer a rozptyl neexistujú, hoci softvér zo vzorky vypočíta konečné opisné čísla. Preto treba momentové testy interpretovať obozretne. [Zadanie 5](../zadania/05/Zadanie5.pdf) porovnáva štyri testy na rovnomerných, Cauchyho a exponenciálnych dátach.
+
+### Videá k témam 6. týždňa
+
+| Témy | Video |
+|---|---|
+| Pearsonov test, hypotézy a výpočet | [JB Statistics — Chi-square Tests for One-way tables](https://www.jbstatistics.com/chi-square-tests-for-one-way-tables/), stránka s vloženým videom a príkladom. |
+| Známe a odhadované parametre | [JB Statistics — Goodness of fit for the binomial distribution](https://www.jbstatistics.com/chi-square-tests-goodness-of-fit-for-the-binomial-distribution/), dva varianty tej istej úlohy. |
+| Vzdialenosť distribučných funkcií | [Dr. Harish Garg — Kolmogorov–Smirnov test](https://www.youtube.com/watch?v=we4p332VoPQ). |
+| Normalita a chvosty | [JoVE — The Anderson-Darling Test](https://www.jove.com/science-education/v/13645/the-anderson-darling-test), krátke video; dostupnosť prehrávania závisí od prístupu na JoVE. |
+| Q-Q graf a tvar odchýlky | [StatQuest — QQ Plots](https://youtu.be/okjYjClSjOg), tiež uvedené pri 4. týždni. |
+
+Videá sú v angličtine. Odkazy k tomuto týždňu boli doplnené 11. 11. 2026 podľa stránok autorov a poskytovateľov; predpoklady testov upresňuje text vyššie.
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
 ## Zdroje a presnosť interpretácie
 
-Hlavný obsah tvorí vysvetlenie lokálnych prednášok, nie prepis videí. Odkazy na videá boli vyhľadané 28. 10. 2026, prednostne cez [oficiálny index StatQuest](https://statquest.org/video_index.html), [JB Statistics](https://www.jbstatistics.com/) a univerzitné zdroje. Stránky kurzov obsahujú konkrétne vložené videá; nejde o odkazy na výsledky vyhľadávania.
+Hlavný obsah tvorí vysvetlenie lokálnych prednášok, nie prepis videí. Odkazy na videá pre týždne 1–5 boli vyhľadané 28. 10. 2026, prednostne cez [oficiálny index StatQuest](https://statquest.org/video_index.html), [JB Statistics](https://www.jbstatistics.com/) a univerzitné zdroje. Stránky kurzov obsahujú konkrétne vložené videá; nejde o odkazy na výsledky vyhľadávania.
 
 Zhrnutie spresňuje niektoré zjednodušenia a preklepy v podkladoch: rozdiel medzi MLE a nevychýleným rozptylom, jednostranné kvantily, absolútne hodnoty v obojstranných testoch, význam nezamietnutia hypotézy, predpoklady bootstrapu a interpretáciu interakcií. Implementáciu potvrdzuje dokumentácia R: [t.test](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html), [shapiro.test](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/shapiro.test.html), [aov](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/aov.html).
