@@ -17,7 +17,7 @@ Táto poznámka je HTML komentár: v bežnom náhľade README sa nezobrazuje.
 
 [← Navigácia predmetu](../README.md) · [Teória a videá →](../prednasky/README.md)
 
-Pri každom postupe nájdeš praktickú otázku, dôvod jeho výberu, použitie, interpretáciu a obmedzenia. Príklady vychádzajú z miestnych skriptov a PDF; obrázky sú vytvorené v R z uvedených dát. Číselné závery platia pre dáta uložené v tomto repozitári.
+Pri každom postupe nájdeš praktickú otázku, dôvod jeho výberu, použitie, interpretáciu a obmedzenia. Ukážky vychádzajú z miestnych podkladov, dát a označených simulácií. Grafy si môžeš prezrieť v dostupných exportoch alebo vykresliť z uvedeného kódu.
 
 ## Navigácia podľa týždňov
 
@@ -29,6 +29,9 @@ Pri každom postupe nájdeš praktickú otázku, dôvod jeho výberu, použitie,
 
 6. [Testy dobrej zhody](#tyzden-6) — početnosti, zvolené rozdelenie a testy normality.
 7. [Neparametrické metódy](#tyzden-7) — série, body obratu, znamienkový a Wilcoxonove testy, Kruskal–Wallis, Friedman a permutácie.
+8. [Korelačná analýza](#tyzden-8) — bodový graf, lineárne a poradové koeficienty, vzdialenostná korelácia a MIC.
+9. [Lineárna regresia](#tyzden-9) — regresná priamka a porovnanie intervalu pre priemer s intervalom pre predikciu.
+10. [Diagnostika regresie](#tyzden-10) — kolinearita, výber prediktorov, rezíduá, páka a Cookova vzdialenosť.
 
 Ďalšia navigácia: [Ako spúšťať kód](#spustenie) · [Výber testu podľa otázky](#vyber-testu) · [Doplnkové pracovné listy](#doplnky) · [Obnovenie obrázkov](#obrazky).
 
@@ -40,6 +43,8 @@ Materiály druhého týždňa sú uložené v `01/SADR2.*`; samostatný priečin
 **Pracovným adresárom je koreň repozitára `SADR`**, nie priečinok `cvicenia`. Takto budú fungovať všetky cesty. Ak otvoríš pôvodný `.Rproj` priamo v týždennom priečinku, pracovný adresár bude iný; uprav ho pred spustením týchto ukážok. Over ho pomocou `getwd()`.
 
 Základné výpočty používa R bez ďalších balíkov. Ukážky týždňov 6–7 navyše používajú `nortest`, `tseries`, `randtests` a `dunn.test`. Ostatné ukážky potrebujú `readxl`, `tibble`, `ggplot2`, `viridisLite`, `vioplot`, `moments`, `DescTools`, `EnvStats`, `Rmisc`, `mosaic` a `car`. Balík stačí nainštalovať raz; `library()` ho načítava pre aktuálne spustenie. Inštaláciu spusti iba pre chýbajúce balíky, napríklad `install.packages("readxl")`.
+
+Na simuláciu v 8. týždni potrebuješ `energy` a `minerva`. Ukážka z 9. týždňa používa základné R. V 10. týždni sa `readxl` používa na načítanie zošita a `lmtest` na test rozptylu chýb.
 
 V RStudio spúšťaj výrazy alebo označené bloky postupne. Pri uložení ukážok do skriptu použi **Source with Echo**, resp. `source("subor.R", echo = TRUE)`. Samotná premenná v konzole vypíše výsledok. Súvisiace bloky v rámci týždňa nadväzujú na jeho úvodný blok; pri novom týždni sa potrebné dáta načítavajú znova.
 
@@ -64,6 +69,9 @@ Vlastné názvy a komentáre kódu sú malé a bez diakritiky; názvy súborov, 
 | Líšia sa priemery troch kategórií? | Nezávislosť, normálny model chýb, homogenita. | Jednofaktorová ANOVA; pri nerovnakých rozptyloch Welchova ANOVA. |
 | Ktoré dvojice sa líšia? | Zodpovedajúci model a korekcia na viac porovnaní. | Tukey/Scheffé alebo Games–Howell. |
 | Závisí dopad latencie od UI? | Dva faktory, opakovania v kombináciách, vhodný model chýb. | Dvojfaktorová ANOVA s interakciou + interakčný graf. |
+| Súvisia dve číselné veličiny? | Nezávislé páry, tvar vzťahu a možné odľahlé body. | [Bodový graf a korelačná miera podľa tvaru](#tyzden-8). |
+| Aký čas trvá spracovanie súboru danej veľkosti? | Rozsah dát, primeraný regresný model a typ odhadu. | [Regresná priamka a predikčný interval](#tyzden-9). |
+| Mení sa presnosť regresie alebo ju ovplyvňuje niekoľko bodov? | Rozptyl chýb, poloha bodov medzi prediktormi a citlivosť odhadu. | [Reziduálny graf, páka a Cookova vzdialenosť](#tyzden-10). |
 
 Hladinu $\alpha$, často 0,05, a smer alternatívy zvoľ **pred** vyhodnotením. Pri $p\leq\alpha$ zamietame príslušnú nulovú hypotézu; pri $p>\alpha$ ju nezamietame. To nie je dôkaz jej pravdivosti. Diagnostická p-hodnota nie je automatický prepínač medzi metódami: ber do úvahy návrh zberu, veľkosť vzorky a grafy.
 
@@ -1115,6 +1123,168 @@ p_permutacie
 
 [↑ Navigácia](#navigácia-podľa-týždňov)
 
+<a id="tyzden-8"></a>
+## 8. týždeň: Korelačná analýza
+
+**Podklady** [SADR8.pdf](08/SADR8.pdf), [SADR8.R](08/SADR8.R) · [Teória a videá](../prednasky/README.md#tyzden-8) · [Zadanie 7](../zadania/README.md)
+
+### 8.1 Veľkosť vstupu a výpočtový čas
+
+- **Čo** Zisťujeme, ako sa mení výpočtový čas s veľkosťou vstupného súboru.
+- **Ako** Zobrazíme dvojice v bodovom grafe. Vypočítame kovarianciu, Pearsonov koeficient a dva poradové koeficienty.
+- **Prečo** Bodový graf odhalí tvar vzťahu. Poradové koeficienty zohľadňujú poradie meraní aj pri inom tempe rastu.
+
+```r
+velkost <- c(1, 2, 4, 5, 8)
+cas <- c(10, 12, 15, 18, 25)
+plot(velkost, cas, pch = 19, xlab = "velkost (MB)", ylab = "cas (ms)")
+cov(velkost, cas)
+c(pearson = cor(velkost, cas),
+  spearman = cor(velkost, cas, method = "spearman"),
+  kendall = cor(velkost, cas, method = "kendall"))
+cor.test(velkost, cas, method = "pearson")
+```
+
+**Ako čítať** Na osi $x$ je veľkosť súboru v MB a na osi $y$ čas v ms. Päť bodov tvorí takmer priamku. Čas pri väčšom súbore vždy rastie, takže oba poradové koeficienty sú 1. Pearsonovo $r\approx0{,}995$ vyjadruje silnú lineárnu zhodu. Pri predpoklade nezávislých párov z dvojrozmerného normálneho rozdelenia má obojstranný test $H_0:\rho=0$ hodnotu $p\approx0{,}00047$. Pri piatich meraniach sa tvar rozdelenia ťažko posudzuje. Výsledok opisuje pozorované merania a jeho zovšeobecnenie závisí od spôsobu ich zberu.
+
+### 8.2 Parabola a miery nelineárnej závislosti
+
+- **Čo** Skúmame situáciu, v ktorej sa $Y$ mení s $X$ aj pri slabej lineárnej korelácii.
+- **Ako** Nasimulujeme symetrickú parabolu so šumom a vypočítame klasické koeficienty, vzdialenostnú koreláciu aj MIC.
+- **Prečo** Klesajúca a rastúca vetva sa v klasických koeficientoch môžu navzájom vyrušiť.
+
+```r
+set.seed(2026)
+x <- runif(400, -3, 3)
+y <- x^2 + rnorm(400, sd = 0.4)
+plot(x, y, pch = 19, cex = 0.6)
+c(pearson = cor(x, y),
+  spearman = cor(x, y, method = "spearman"),
+  kendall = cor(x, y, method = "kendall"),
+  dcor = energy::dcor(x, y),
+  mic = minerva::mine(x, y)$MIC)
+energy::dcor.test(x, y, R = 499)
+```
+
+**Ako čítať** Obe osi sú bez jednotiek. Na osi $x$ sú simulované vstupy a na osi $y$ hodnoty paraboly so šumom. Pearsonov, Spearmanov a Kendallov koeficient sú približne $-0{,}080$, $-0{,}074$ a $-0{,}052$, kým vzdialenostná korelácia je približne $0{,}489$. Permutačný test posudzuje, či by pri nezávislosti vznikla aspoň taká silná závislosť podľa jeho štatistiky. Výberová vzdialenostná korelácia môže byť kladná aj pri nezávislosti. MIC a vzdialenostná korelácia majú odlišnú kalibráciu.
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
+<a id="tyzden-9"></a>
+## 9. týždeň: Lineárna regresia
+
+Ukážka používa päť meraní z prednášky 9. [PDF](../prednasky/sadr_9.pdf#page=14) · [Teória a videá](../prednasky/README.md#tyzden-9)
+
+### 9.1 Regresná priamka pre výpočtový čas
+
+- **Čo** Odhadujeme priemerný čas spracovania pre danú veľkosť vstupu.
+- **Ako** Preložíme dátami priamku cez `lm()` a pozrieme sa na koeficienty a rezíduá.
+- **Prečo** Sklon vyjadruje zmenu času v ms na ďalší MB. Rezíduum ukazuje, o koľko sa skutočný čas odlišuje od odhadu.
+
+```r
+merania <- data.frame(velkost = c(1, 2, 4, 5, 8),
+                      cas = c(10, 12, 15, 18, 25))
+model <- lm(cas ~ velkost, data = merania)
+summary(model)
+cbind(merania, odhad = fitted(model), reziduum = residuals(model))
+```
+
+Priamka má sklon približne 2,13 ms/MB. Pri 4 MB predpovedá 16 ms a nameraná hodnota 15 ms má rezíduum $-1$ ms. Klasický t-test sklonu má $p\approx0{,}00047$. $R^2\approx0{,}989$ opisuje prispôsobenie týmto piatim bodom. Spoľahlivosť odhadu pri väčších súboroch by si vyžadovala ďalšie merania.
+
+### 9.2 Priemerný čas a jedno nové meranie
+
+- **Čo** Porovnávame neistotu priemerného času s neistotou jedného budúceho behu.
+- **Ako** Pre tie isté vstupy zavoláme `predict()` s argumentmi `interval = "confidence"` a `interval = "prediction"`.
+- **Prečo** Predikčný interval zahŕňa aj kolísanie nového behu okolo priemeru.
+
+```r
+pri_styroch <- data.frame(velkost = 4)
+predict(model, pri_styroch, interval = "confidence")
+predict(model, pri_styroch, interval = "prediction")
+
+mriezka <- data.frame(velkost = seq(1, 8, length.out = 100))
+pre_priemer <- predict(model, mriezka, interval = "confidence")
+pre_bezanie <- predict(model, mriezka, interval = "prediction")
+plot(cas ~ velkost, data = merania, pch = 19, ylim = range(pre_bezanie),
+     xlab = "velkost (MB)", ylab = "cas (ms)")
+abline(model)
+matlines(mriezka$velkost, pre_priemer[, c("lwr", "upr")],
+         lty = 2, col = "steelblue")
+matlines(mriezka$velkost, pre_bezanie[, c("lwr", "upr")],
+         lty = 3, col = "firebrick")
+legend("topleft", c("priemer", "novy beh"), lty = c(2, 3),
+       col = c("steelblue", "firebrick"), bty = "n")
+```
+
+**Ako čítať** Body sú merania veľkosti súboru v MB a času v ms. Plná čiara je odhadnutý priemer. Modré čiary zobrazujú hranice bodových 95 % intervalov pre priemer a červené pre nový beh. Pri 4 MB je interval pre priemer približne 15,00 až 17,00 ms, interval pre nový beh 13,56 až 18,44 ms. Obe šírky vychádzajú z predpokladov lineárneho modelu.
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
+<a id="tyzden-10"></a>
+## 10. týždeň: Diagnostika regresie
+
+**Podklady** [Export cvičenia o marketingových dátach](10/SADR10.html) · [Teória a videá](../prednasky/README.md#tyzden-10) · [Dáta energetickej účinnosti budov](../zadania/08/energy_efficiency/ENB2012_data.xlsx)
+
+### 10.1 Kolinearita a výber prediktorov
+
+- **Čo** Kontrolujeme prekrývanie informácie medzi prediktormi a porovnávame modely rôznej zložitosti.
+- **Ako** Pri budovách použijeme `alias()` na presné väzby a z pomocnej regresie vypočítame VIF. Pre marketingové dáta pozrieme výsledky výberu podľa AIC v exporte.
+- **Prečo** Pri presnej väzbe nie sú samostatné koeficienty jednoznačné. Pri silnej, ale nepresnej väzbe môže byť ich neistota veľmi veľká.
+
+```r
+budovy <- as.data.frame(readxl::read_excel(
+  "zadania/08/energy_efficiency/ENB2012_data.xlsx", range = "A1:J769"
+))
+budovy <- budovy[385:768, ]
+alias(lm(Y2 ~ X2 + X3 + X4, data = budovy))
+pomocny <- lm(X4 ~ X1 + X3 + X5, data = budovy)
+1 / (1 - summary(pomocny)$r.squared)
+```
+
+V druhej polovici dát platí $X_2=X_3+2X_4$, kde stĺpce opisujú celkovú plochu, plochu steny a plochu strechy. Aj po vynechaní celkovej plochy má strecha v uvedenej kombinácii VIF približne 212. V marketingovom príklade je najväčší VIF približne 1,15. Vynechaním výdavkov na reklamu v novinách klesne AIC približne o 1,97 bodu pri rovnakých pozorovaniach. [Kolinearita v exporte](10/SADR10.html#kolinearita-a-jej-odhalenie) · [Výber modelu](10/SADR10.html#riesenie-multikolinearity-overfittingu)
+
+### 10.2 Diagnostika rezíduí
+
+- **Čo** Sledujeme tvar strednej hodnoty, rozptyl a odchýlky od normality.
+- **Ako** Preložíme jednoduchý viacnásobný model, nakreslíme diagnostické grafy a vypočítame Breuschov–Paganov test.
+- **Prečo** Model môže mať rôzne presné odhady pre rôzne typy budov. To ovplyvňuje interpretáciu predikcie a klasických intervalov.
+
+```r
+budovy$orientacia <- factor(budovy$X6)
+budovy$rozlozenie <- factor(budovy$X8)
+regresia <- lm(Y2 ~ X5 + X7 + orientacia + rozlozenie, data = budovy)
+nastavenie <- par(mfrow = c(2, 2))
+plot(regresia, which = c(1, 2, 3, 5))
+par(nastavenie)
+tapply(residuals(regresia), budovy$X5, sd)
+lmtest::bptest(regresia)
+```
+
+**Ako čítať** V grafe rezíduí proti odhadom sú na oboch osiach kWh/m². Zvislá poloha ukazuje chybu odhadu energetickej záťaže. Q-Q graf porovnáva štandardizované rezíduá s normálnymi kvantilmi. Graf Scale–Location porovnáva odmocninu absolútnych štandardizovaných rezíduí s predikciou a zvýrazňuje zmeny rozptylu. Smerodajná odchýlka rezíduí je väčšia pri budovách vysokých 7 m ako pri 3,5 m. Test v tejto ukážke zamieta konštantný rozptyl pri 5 % hladine. [Reziduálne grafy v exporte](10/SADR10.html#analyza-rezidui)
+
+### 10.3 Odľahlé, pákové a vplyvné pozorovania
+
+- **Čo** Hľadáme veľké chyby odhadu, neobvyklé kombinácie prediktorov a body, ktoré menia model pri vynechaní.
+- **Ako** Vypočítame externe studentizované rezíduá, páku a Cookovu vzdialenosť. Pri najvplyvnejšom bode porovnáme odhady s ním aj bez neho.
+- **Prečo** Rozhodnutie o ponechaní bodu potrebuje vecné zdôvodnenie aj kontrolu citlivosti.
+
+```r
+diagnostika <- data.frame(
+  riadok = as.integer(rownames(budovy)),
+  reziduum = rstudent(regresia),
+  paka = hatvalues(regresia),
+  cook = cooks.distance(regresia)
+)
+poradie <- order(diagnostika$cook, decreasing = TRUE)
+head(diagnostika[poradie, ])
+regresia_bez <- update(regresia, data = budovy[-poradie[1], ])
+max(abs(fitted(regresia) - predict(regresia_bez, newdata = budovy)))
+```
+
+V grafe Residuals vs Leverage je na osi $x$ páka a na osi $y$ štandardizované rezíduum. Pozorovania ďalej vpravo majú nezvyčajnejšie kombinácie prediktorov. Body ďaleko od vodorovnej nuly majú väčšiu štandardizovanú chybu. Cookova vzdialenosť spája obe informácie. Hranica $4/n$ slúži na výber bodov na kontrolu. Po skúšobnom vynechaní bodu s najväčšou Cookovou vzdialenosťou sa odhady v ukážke zmenia najviac približne o 0,38 kWh/m². Vypracovanie zadania 8 používa podrobnejší model s tvarmi budov a interakciami. [Grafy vplyvných bodov v exporte](10/SADR10.html#vplyvne-body-regresie) · [Vypracovanie zadania 8](../zadania/README.md)
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
 <a id="doplnky"></a>
 ## Doplnkové pracovné listy
 
@@ -1139,7 +1309,7 @@ V pracovnom liste sú aj nezrovnalosti: pri kondenzátoroch text uvádza osem me
 
 ### Staršie príklady z pravdepodobnosti a testov
 
-[M4_pr.pdf](M4_pr.pdf) je zbierka starších otázok. Dopĺňa podmienenú pravdepodobnosť, diskrétne rozdelenia, normalizáciu hustoty, transformácie a chí-kvadrát test zhody.
+Nasledujúce príklady dopĺňajú podmienenú pravdepodobnosť, diskrétne rozdelenia, normalizáciu hustoty, transformácie a chí-kvadrát test zhody.
 
 | Téma | Na čo slúži a prečo | R / vzťah |
 |---|---|---|

@@ -15,7 +15,7 @@ Táto poznámka je HTML komentár: v bežnom náhľade README sa nezobrazuje.
 
 [← Navigácia predmetu](../README.md) · [Prednášky](../prednasky/README.md) · [Cvičenia](../cvicenia/README.md) · [Pravidlá vypracovania](../HOW_TO.md)
 
-Každý priečinok obsahuje zadanie v PDF a existujúce vypracovanie v R s exportom do HTML. Nasledujúci prehľad opisuje obsah zadaní; nejde o kontrolu správnosti vypracovaní.
+Prehľad spája zadania v PDF, skripty v R, uložené výstupy a vstupné dáta.
 
 | Číslo a téma | Zadanie | Riešenie | Výstup | Vstupné dáta |
 |---|---|---|---|---|
@@ -25,9 +25,21 @@ Každý priečinok obsahuje zadanie v PDF a existujúce vypracovanie v R s expor
 | 4 — príjem, diéty a ANOVA | [PDF](04/Zadanie4.pdf) | [R](04/zadanie4_bagin.R) | [HTML](04/zadanie4_bagin.html) | [prijem.xlsx](04/prijem.xlsx), [dieta.xlsx](04/dieta.xlsx) |
 | 5 — citlivosť testov normality | [PDF](05/Zadanie5.pdf) | [R](05/zadanie5_bagin.R) | [HTML](05/zadanie5_bagin.html) | simulované dáta |
 | 6 — parametrické, neparametrické a permutačné testy | [PDF](06/Zadanie6.pdf) | [R](06/zadanie6_bagin.R) | [HTML](06/zadanie6_bagin.html) | simulované dáta |
+| 7 — miery závislosti od priamky po parabolu | [PDF](07/Zadanie7.pdf) | [R](07/zadanie7_bagin.R) | [HTML](07/zadanie7_bagin.html) | simulované dáta |
+| 8 — regresia energetickej záťaže budov | [PDF](08/Zadanie7.pdf) | [R](08/bagin_zadanie8.R) | [HTML](08/bagin_zadanie8.html) | [ENB2012_data.xlsx](08/energy_efficiency/ENB2012_data.xlsx) |
+
+V zadaní 7 sa na tej istej simulovanej vzorke porovnáva Pearsonov, Spearmanov a Kendallov koeficient, vzdialenostná korelácia a MIC pri postupnom prechode z lineárneho vzťahu na symetrickú parabolu. [Korelačné cvičenie](../cvicenia/README.md#tyzden-8)
+
+PDF v priečinku `08` má názov `Zadanie7.pdf` a obsahuje zadanie o energetickej účinnosti budov. Podľa zvyšku po delení ID štyrmi sa vyberá výstup (vykurovanie alebo chladenie) a polovica dát. Vypracovanie modeluje zaťaženie pri chladení v druhej polovici a analyzuje rezíduá, páku a vplyvné body. [Cvičenie z diagnostiky regresie](../cvicenia/README.md#tyzden-10)
 
 ## Spustenie
 
-Otvorte príslušný skript v R alebo RStudio a skontrolujte pracovný adresár a cesty k dátam uvedené v skripte. V priečinkoch `01` a `02` sú aj projekty RStudio; pri ostatných si pracovný adresár nastavte podľa použitých ciest. Požadované balíky sú uvedené v jednotlivých skriptoch pomocou `library()`; chýbajúce balíky treba pred spustením nainštalovať. Simulačné výsledky závisia od nastavenia generátora náhodných čísel a spustenie rozsiahlejších simulácií môže trvať dlhšie. HTML umožňuje prezrieť uložený výstup bez spustenia R.
+Otvorte príslušný skript v R alebo RStudio a nainštalujte balíky uvedené v jeho volaniach `library()`. Skript 7 používa okrem grafických balíkov `energy` a `minerva`. Skript 8 používa `readxl`, `latex2exp`, `viridisLite` a `lmtest`.
+
+- Priečinky `01` a `02` obsahujú projekty RStudio. Skript 2 očakáva pracovný adresár `zadania/02`, kde je vstupný zošit.
+- Skripty 3 a 4 hľadajú zošity pri skripte pri spustení cez `Rscript` alebo `source()`. Pri spúšťaní príkazov po častiach nastavte pracovný adresár na priečinok zadania.
+- Skript 8 číta zošit relatívnou cestou `energy_efficiency/ENB2012_data.xlsx`. Príkaz `Rscript bagin_zadanie8.R` spustite z priečinka `zadania/08`. V RStudio nastavte ten istý pracovný adresár.
+
+HTML otvoríte v prehliadači aj bez R. Spustenie rozsiahlejších simulácií môže trvať dlhšie.
 
 V priečinku `02` sa nachádza aj [archív vypracovania](02/zadanie2_bagin.zip). Podrobné požiadavky a interpretáciu vždy overte v príslušnom PDF a skripte.

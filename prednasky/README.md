@@ -16,7 +16,7 @@ Táto poznámka je HTML komentár: v bežnom náhľade README sa nezobrazuje.
 
 [← Navigácia predmetu](../README.md) · [Praktické použitie v R →](../cvicenia/README.md)
 
-Zhrnutie vychádza zo šiestich PDF v tomto priečinku. Týždne označujú poradie materiálov `sadr_1.pdf` až `sadr_6.pdf`, nie dodatočne odvodené kalendárne dátumy. Vzorce sú zapísané v LaTeXu pre náhľad Markdownu s podporou matematiky, napríklad na GitHube.
+Zhrnutie vychádza z PDF prednášok 1–6 a 8–10. Čísla týždňov sledujú označenie materiálov. K siedmemu týždňu je dostupný podklad na [cvičenie z neparametrických metód](../cvicenia/README.md#tyzden-7). Vzorce sú zapísané v LaTeXu pre náhľad Markdownu s podporou matematiky, napríklad na GitHube.
 
 Každá téma sa začína vysvetlením **čo** rieši, **ako** pri nej postupujeme a **prečo** daný postup dáva zmysel. Nasledujú podrobnosti, vzorce a príklady; pri výbere metódy vždy sleduj aj jej predpoklady.
 
@@ -29,6 +29,10 @@ Každá téma sa začína vysvetlením **čo** rieši, **ako** pri nej postupuje
 5. [ANOVA a porovnávanie skupín](#tyzden-5) — rozklad variability, predpoklady, post-hoc testy, miery efektu, dva faktory, interakcie, Bartlettov a Leveneov test.
 
 6. [Testy dobrej zhody](#tyzden-6) — porovnanie dát s rozdelením, Pearsonov a Kolmogorovov–Smirnovov test a testy normality.
+7. [Neparametrické metódy](../cvicenia/README.md#tyzden-7) — podklad a príklady v cvičeniach.
+8. [Korelačná analýza](#tyzden-8) — združené rozdelenie, kovariancia, lineárne a poradové korelácie, nelineárne závislosti a asociácia kategórií.
+9. [Lineárna regresia](#tyzden-9) — metóda najmenších štvorcov, koeficienty, výber modelu, predikcia a transformácie.
+10. [Diagnostika regresie](#tyzden-10) — multikolinearita, regularizácia, predpoklady modelu, rezíduá, páka a vplyv.
 
 ## Značenie
 
@@ -808,6 +812,158 @@ Pre $B$ simulácií odhadujeme podiel zamietnutí ako $\hat\pi=B^{-1}\sum_{b=1}^
 | Q-Q graf a tvar odchýlky | [StatQuest — QQ Plots](https://youtu.be/okjYjClSjOg), tiež uvedené pri 4. týždni. |
 
 Videá sú v angličtine. Odkazy k tomuto týždňu boli doplnené 11. 11. 2026 podľa stránok autorov a poskytovateľov; predpoklady testov upresňuje text vyššie.
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
+<a id="tyzden-8"></a>
+## 8. týždeň: Korelačná analýza
+
+**Podklad** [sadr_8.pdf](sadr_8.pdf) · **Prax** [korelačná analýza v R](../cvicenia/README.md#tyzden-8) · [zadanie 7](../zadania/07/Zadanie7.pdf)
+
+### 8.1 Združené rozdelenie a nezávislosť
+
+- **Čo** Združené rozdelenie opisuje, ktoré hodnoty $X$ a $Y$ sa vyskytujú spolu.
+- **Ako** Z pravdepodobnosti dvojice získame marginálne rozdelenie sčítaním cez hodnoty druhej premennej. Pri spoločnej hustote použijeme integrál.
+- **Prečo** Dva súbory môžu mať rovnaké marginálne rozdelenia a úplne inú závislosť medzi premennými.
+
+Pre diskrétne dvojice platí $p_X(x)=\sum_y p_{X,Y}(x,y)$. Ak sú $X$ a $Y$ nezávislé, $p_{X,Y}(x,y)=p_X(x)p_Y(y)$ pre každú dvojicu. Pri dvoch nezávislých spravodlivých hodoch mincou má každá dvojica výsledkov pravdepodobnosť $1/4$. Ak druhý výsledok vždy kopíruje prvý, oba hody majú marginálne pravdepodobnosť hlavy $1/2$, ale dvojica dvoch hláv má pravdepodobnosť $1/2$.
+
+### 8.2 Kovariancia, Pearsonov koeficient a test
+
+- **Čo** Kovariancia zachytáva spoločné odchýlky od priemerov. Pearsonov koeficient vyjadruje smer a silu lineárneho vzťahu na škále od $-1$ do $1$.
+- **Ako** Kovarianciu delíme súčinom smerodajných odchýlok. Obe premenné musia mať nenulovú variabilitu.
+- **Prečo** Zmena jednotiek z milisekúnd na sekundy zmení kovarianciu, kým Pearsonov koeficient zostane rovnaký.
+
+$$\operatorname{Cov}(X,Y)=E[(X-E(X))(Y-E(Y))],\qquad \rho=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}.$$
+
+Pre $n$ nezávislých párov z dvojrozmerného normálneho rozdelenia má pri $H_0:\rho=0$ štatistika $t=r\sqrt{(n-2)/(1-r^2)}$ Studentovo rozdelenie s $n-2$ stupňami voľnosti. Pri obojstrannom $H_1:\rho\ne0$ počítame p-hodnotu ako pravdepodobnosť výskytu aspoň takého veľkého $|t|$ za platnosti $H_0$. Pri $p\leq\alpha$ hypotézu zamietame. Nulová korelácia znamená nezávislosť pri spoločnej normalite. Všeobecne môžu byť nekorelované premenné závislé, napríklad $Y=X^2$ pri $X$ rozdelenom rovnomerne na $[-1,1]$.
+
+### 8.3 Poradové koeficienty a nelineárne závislosti
+
+- **Čo** Spearmanov a Kendallov koeficient merajú monotónny vzťah. Vzdialenostná korelácia a MIC zachytávajú aj vzory, ktoré menia smer.
+- **Ako** Spearman počíta Pearsonov koeficient z poradí. Kendall porovnáva súhlasné a nesúhlasné dvojice pozorovaní. Vzdialenostná korelácia pracuje s maticami vzdialeností a MIC s rozdelením bodov do mriežok.
+- **Prečo** Pri rastúcej krivke môže byť poradová korelácia silná aj pri slabšej lineárnej zhode. Pri symetrickej parabole sa rastúca a klesajúca vetva v klasických koeficientoch môžu navzájom vyrušiť.
+
+Bez zhôd poradí je Kendallovo $\tau=(C-D)/\binom{n}{2}$, kde $C$ a $D$ počítajú súhlasné a nesúhlasné dvojice. Pri zhodách sa používa napríklad $\tau_b$, ktorý ich zohľadňuje. Vzdialenostná korelácia aj MIC majú nezápornú škálu. Pri konečných prvých absolútnych momentoch je populačná vzdialenostná korelácia nulová práve pri nezávislosti. Na posúdenie výberovej hodnoty pri nezávislých dvojiciach sa dá použiť permutačný test. Veľkosť MIC nemá univerzálnu hranicu významnosti ani priamu kalibráciu na Pearsonov koeficient.
+
+### 8.4 Asociácia kategórií a čítanie grafov
+
+- **Čo** Mieru vzťahu vyberáme podľa typu premenných a podľa toho, či nás zaujíma smer, sila alebo tvar asociácie.
+- **Ako** Pri dvoch nominálnych premenných začni kontingenčnou tabuľkou. Pri ordinálnych údajoch použi poradia. Pri dvoch číselných premenných preskúmaj bodový graf.
+- **Prečo** Čísla použité ako kódy kategórií nemajú automaticky význam vzdialenosti. Celkový koeficient tiež môže skryť rozdielne vzory v podskupinách.
+
+Cramérovo $V=\sqrt{\chi^2/[n\min(a-1,b-1)]}$ vyjadruje silu asociácie v tabuľke s $a$ riadkami a $b$ stĺpcami. Pri číselnej odpovedi rozdelenej do kategórií je $\eta^2$ podiel výberovej variability pripadajúci na rozdiely medzi skupinovými priemermi. Pri prirodzene binárnej premennej kódovanej 0 a 1 je Pearsonov koeficient s číselnou odpoveďou bodovo-biseriálnou koreláciou.
+
+Bodový graf zobrazuje jednu premennú na každej osi. Hľadaj zakrivenie, zhluky a jednotlivé body mimo vzoru. Korelačná matica zhŕňa veľa párov, ale tvar konkrétneho vzťahu je lepšie viditeľný v grafe. Súvis medzi predajom slnečných okuliarov a počtom úpalov môže vznikať tým, že obe veličiny rastú počas horúčav. Príčinný záver potrebuje vhodný návrh alebo ďalšie zdôvodnenie.
+
+### Videá k témam 8. týždňa
+
+| Téma | Video |
+|---|---|
+| Pearsonov koeficient a lineárny vzťah | [StatQuest — Pearson’s Correlation](https://www.youtube.com/watch?v=xZ_z8KWkhXE) |
+| Spearmanov koeficient a poradia | [Brandon Foltz — Spearman Rank Correlation](https://www.youtube.com/watch?v=KJ8NOJe77y8) |
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
+<a id="tyzden-9"></a>
+## 9. týždeň: Lineárna regresia
+
+**Podklad** [sadr_9.pdf](sadr_9.pdf) · **Prax** [regresná priamka a intervaly v R](../cvicenia/README.md#tyzden-9)
+
+### 9.1 Regresná funkcia a najmenšie štvorce
+
+- **Čo** Regresia modeluje strednú hodnotu odpovede pri zadaných prediktoroch.
+- **Ako** Metóda najmenších štvorcov zvolí koeficienty tak, aby bol súčet štvorcov zvislých odchýlok od modelu čo najmenší.
+- **Prečo** Z modelu získame odhad odpovede aj sklon v pôvodných jednotkách, napríklad zmenu výpočtového času na jeden megabajt.
+
+Pri jednoduchej regresii $Y_i=\beta_0+\beta_1x_i+\varepsilon_i$ a rezíduum je $e_i=y_i-\hat y_i$. Odhad sklonu je $\hat\beta_1=\sum_i(x_i-\bar x)(y_i-\bar y)/\sum_i(x_i-\bar x)^2$ a $\hat\beta_0=\bar y-\hat\beta_1\bar x$. Vo viacnásobnom modeli $\mathbf y=X\boldsymbol\beta+\boldsymbol\varepsilon$ je pri plnej hodnosti matice $X$ riešenie $\hat{\boldsymbol\beta}=(X^\top X)^{-1}X^\top\mathbf y$. Koeficient opisuje zmenu podmienenej strednej hodnoty pri jednotkovej zmene daného prediktora a nezmenených ostatných prediktoroch, pokiaľ model neobsahuje interakciu alebo inú väzbu, ktorá sklon mení.
+
+V príklade z prednášky dá päť meraní sklon približne 2,13 ms/MB. Absolútny člen 7,47 ms zodpovedá modelovej hodnote pri 0 MB, čo je mimo meraného rozsahu 1 až 8 MB.
+
+### 9.2 Kvalita modelu, testy a výber prediktorov
+
+- **Čo** Hodnotíme veľkosť odchýlok, vysvetlenú variabilitu a to, či dáta podporujú pridané členy.
+- **Ako** Pre jeden koeficient používame klasický t-test a pre skupinu koeficientov či celý model F-test vnorených modelov. Pri výbere porovnateľných modelov môžeme použiť aj AIC či BIC.
+- **Prečo** Pridaním prediktora do modelu na tých istých dátach sa tréningový súčet štvorcov rezíduí nezväčší, preto samotné $R^2$ zvýhodňuje väčší model.
+
+Pri $k$ odhadovaných koeficientoch vrátane absolútneho člena je $\mathrm{SSE}=\sum_i e_i^2$ a reziduálna smerodajná odchýlka $s=\sqrt{\mathrm{SSE}/(n-k)}$. Pre model s absolútnym členom je $R^2=1-\mathrm{SSE}/\sum_i(y_i-\bar y)^2$. Korigované $R^2$ zohľadní počet parametrov. AIC a BIC penalizujú zložitosť cez $-2\log L+2q$ a $-2\log L+q\log n$, kde $q$ je počet parametrov vierohodnostného modelu. Nižšiu hodnotu porovnávame pri modeloch postavených na rovnakej odpovedi a rovnakých pozorovaniach.
+
+Test jednotlivého koeficientu skúma $H_0:\beta_j=0$ proti $H_1:\beta_j\ne0$ pomocou pomeru odhadu a jeho smerodajnej chyby. Celkový F-test skúma, či sú všetky sklony nulové. P-hodnota udáva pravdepodobnosť aspoň takej extrémnej štatistiky pri $H_0$ a zamietame pri $p\leq\alpha$. Klasické výsledky v malých vzorkách predpokladajú nezávislé normálne chyby s rovnakým rozptylom a správne zadaný model. S jedným prediktorom a obojstranným t-testom platí $F=t^2$.
+
+### 9.3 Interval pre priemer a predikcia nového merania
+
+- **Čo** Interval spoľahlivosti odhaduje priemernú odpoveď pri pevnom $x_0$. Predikčný interval vyjadruje neistotu jedného budúceho pozorovania pri tom istom $x_0$.
+- **Ako** Pri jednoduchej regresii je smerodajná chyba odhadu priemeru $s\sqrt{h_0}$, kde $h_0=1/n+(x_0-\bar x)^2/\sum_i(x_i-\bar x)^2$. Pre nové nezávislé pozorovanie je $s\sqrt{1+h_0}$.
+- **Prečo** Jednotlivé meranie kolíše aj vtedy, keď priemer poznáme presne. Obe odhady sú v rámci toho istého modelu najmenej neisté v strede meraného rozsahu.
+
+Pri 4 MB je odhad 16 ms. Za klasických predpokladov je 95 % interval spoľahlivosti pre priemer približne 15,00 až 17,00 ms a 95 % predikčný interval pre jedno nové meranie približne 13,56 až 18,44 ms. Ide o intervaly pre zadanú hodnotu $x_0$. Krivky poskladané z bodových intervalov samy nezabezpečujú súčasné pokrytie celej regresnej funkcie.
+
+### 9.4 Transformácie a viacnásobná regresia
+
+- **Čo** Transformácia vie vyjadriť zakrivený vzťah alebo zmeniť škálu odpovede. Viacnásobná regresia vie zachytiť niekoľko vysvetľujúcich premenných naraz.
+- **Ako** Pri polynóme použijeme napríklad $x$ a $x^2$. Pri exponenciálnom vzťahu s kladnou odpoveďou možno uvažovať o modeli pre $\log Y$ a následne skontrolovať jeho rezíduá.
+- **Prečo** Polynóm môže byť zakrivený v $x$ a stále lineárny v koeficientoch. Zmena škály odpovede mení význam predikcie a predpoklady o chybách.
+
+Ak $E(\log Y\mid X=x)=m(x)$, všeobecne platí $E(Y\mid X=x)\geq\exp(m(x))$ podľa Jensenovej nerovnosti. Pri normálnych chybách na logaritmickej škále s rozptylom $\sigma^2$ je pôvodný podmienený priemer $\exp(m(x)+\sigma^2/2)$. Pri viacnásobnej regresii si over, či porovnanie pri nezmenených ostatných prediktoroch zodpovedá kombináciám, ktoré v dátach skutočne vidíš.
+
+### Videá k témam 9. týždňa
+
+| Téma | Video |
+|---|---|
+| Najmenšie štvorce a preloženie priamky | [StatQuest — Least Squares and Linear Regression](https://www.youtube.com/watch?v=PaFPbb66DxQ) |
+| Viacnásobná regresia | [StatQuest — Multiple Regression](https://www.youtube.com/watch?v=zITIFTsivN8) |
+| Interval spoľahlivosti a predikčný interval | [Penn State STAT 501 — SLR Estimation & Prediction](https://online.stat.psu.edu/stat501/Lesson03), video 3.1 |
+
+[↑ Navigácia](#navigácia-podľa-týždňov)
+
+<a id="tyzden-10"></a>
+## 10. týždeň: Diagnostika regresie
+
+**Podklad** [sadr_10.pdf](sadr_10.pdf) · **Prax** [diagnostika v R](../cvicenia/README.md#tyzden-10) · [zadanie 8](../zadania/08/Zadanie7.pdf)
+
+### 10.1 Multikolinearita a výber modelu
+
+- **Čo** Prediktory môžu niesť prekrývajúcu sa informáciu, takže ich samostatné koeficienty sa odhadujú nepresne.
+- **Ako** Hľadaj presné lineárne kombinácie, skontroluj VIF a podľa potreby vlastné čísla alebo podmienenosť matice. Pri porovnaní modelov použi vecný význam premenných aj predikčnú chybu.
+- **Prečo** Aj pri dobrom prispôsobení modelu môže malá zmena dát výrazne zmeniť koeficienty. Párová korelačná matica nemusí odhaliť vzťah zahŕňajúci viac než dva prediktory.
+
+Pre jeden číselný prediktor $X_j$ je $\mathrm{VIF}_j=1/(1-R_j^2)$, kde $R_j^2$ pochádza z regresie $X_j$ na ostatné prediktory. Hodnota 1 znamená, že ostatné prediktory lineárne nevysvetľujú jeho variabilitu. Pri presnej väzbe je matica návrhu singulárna a všetky koeficienty nemožno určiť samostatne. Napríklad v dátach budov platí $X_2=X_3+2X_4$, teda celková plocha je kombináciou ďalších dvoch stĺpcov.
+
+Výber podľa AIC krokovo prehľadáva susedné modely. Pri malom počte prediktorov možno porovnať všetky podmnožiny. Ridge pridáva k SSE penalizáciu $\lambda\sum_j\beta_j^2$, lasso používa $\lambda\sum_j|\beta_j|$ a môže niektoré koeficienty vynulovať. Pri oboch sa zvyčajne škálujú prediktory a absolútny člen sa nepenalizuje. Silu penalizácie možno vybrať krížovou validáciou.
+
+### 10.2 Rezíduá, rozptyl a poradie
+
+- **Čo** Diagnostika skúma, či model zachytil systematický vzor a či sú klasické odhady neistoty primerané.
+- **Ako** Začni grafom rezíduí proti odhadom, Q-Q grafom a pri zmysluplnom poradí aj grafom rezíduí v poradí pozorovaní.
+- **Prečo** Zakrivenie môže signalizovať chýbajúci člen, lievik meniaci sa rozptyl a dlhé série rovnakého znamienka závislosť v poradí.
+
+Rezíduum $e_i=y_i-\hat y_i$ môžeme vyjadriť v jednotkách odpovede alebo pomocou štandardizácie $e_i/[s\sqrt{1-h_{ii}}]$. Externe studentizované rezíduum používa odhad $s_{(i)}$ bez príslušného pozorovania. Nulový súčet rezíduí pri modeli s absolútnym členom vyplýva z metódy najmenších štvorcov. Predpoklad nulovej podmienenej strednej hodnoty chýb potrebuje samostatné zdôvodnenie návrhom a špecifikáciou modelu.
+
+Breuschov–Paganov test skúma $H_0$ o konštantnom rozptyle proti zmene spojenej so zadanými premennými. Goldfeldov–Quandtov test porovnáva rozptyly v dvoch skupinách po zoradení podľa zvolenej veličiny. Durbinov–Watsonov test sa týka autokorelácie prvého rádu a potrebuje vecne zdôvodnené poradie. Pri malom $p\leq\alpha$ zamietame príslušnú nulovú hypotézu. Heteroskedasticita je dôvod preskúmať model a pri vhodných podmienkach použiť heteroskedasticitne robustné smerodajné chyby. Pri závislých chybách treba zohľadniť aj štruktúru závislosti.
+
+### 10.3 Odľahlosť, páka a vplyv
+
+- **Čo** Odľahlosť sa týka nezvyčajnej odpovede pri daných prediktoroch. Páka sa týka polohy pozorovania medzi prediktormi. Vplyv meria zmenu výsledku po vynechaní pozorovania.
+- **Ako** Porovnaj studentizované rezíduá, páku $h_{ii}$ a Cookovu vzdialenosť. Pri podozrivom bode znova odhadni model bez neho a porovnaj koeficienty aj predikcie.
+- **Prečo** Bod na okraji rozsahu prediktorov môže mať vysokú páku a malé rezíduum. Bod v strede môže mať veľké rezíduum a pritom pri jeho vynechaní model zmeniť len mierne.
+
+Pri $k$ koeficientoch je Cookova vzdialenosť $D_i=e_i^2h_{ii}/[ks^2(1-h_{ii})^2]$. Hranice ako $2k/n$ pre páku a $4/n$ pre Cookovu vzdialenosť slúžia na výber bodov na kontrolu. Pri rozhodovaní o vylúčení over správnosť merania, platnosť konfigurácie a citlivosť záverov.
+
+### 10.4 Kontrola tvaru regresie
+
+- **Čo** Štruktúra v rezíduách môže znamenať, že očakávaná odpoveď má iný tvar, než predpokladá model.
+- **Ako** Preskúmaj rezíduá proti odhadom aj jednotlivým prediktorom. Skús vecne odôvodnenú interakciu, polynóm alebo nelineárnu funkciu a opäť urob diagnostiku.
+- **Prečo** Zakrivenie možno niekedy zachytiť modelom lineárnym v koeficientoch. Ak parameter vstupuje do funkcie nelineárne, môže byť potrebná iteratívna optimalizácia.
+
+Napríklad model $Y=a(1-\exp(-bx))+\varepsilon$ opisuje približovanie k hranici $a$. Parameter $b$ určuje rýchlosť priblíženia a do modelu vstupuje nelineárne. Algoritmy pre nelineárne najmenšie štvorce potrebujú počiatočné odhady a pri slabo pokrytom rozsahu dát môžu byť parametre nepresné.
+
+### Videá k témam 10. týždňa
+
+| Téma | Video |
+|---|---|
+| Multikolinearita a VIF | [Penn State — Variance Inflation Factors](https://www.youtube.com/watch?v=bXbU8Ucsm0k) |
+| Penalizácia ridge a lasso | [StatQuest — Ridge](https://www.youtube.com/watch?v=Q81RR3yKn30) · [Lasso](https://www.youtube.com/watch?v=NGf0voTMlcs) |
+| Rezíduá, páka a Cookova vzdialenosť | [STAT 587 — Regression diagnostics in R](https://www.youtube.com/watch?v=luvliCq6QuQ) |
 
 [↑ Navigácia](#navigácia-podľa-týždňov)
 
